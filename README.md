@@ -8,23 +8,6 @@ Ce projet est un site web qui lit un e-mail en français et dit à quelle catég
 
 Il est né de la **fusion de deux projets** (deux jeux de données et deux modèles) pour obtenir un système qui fonctionne sur des e-mails de styles très différents.
 
----
-
-## ✅ Respect du cahier des charges
-
-| Exigence du sujet | Comment le projet la respecte | Où le voir |
-|---|---|---|
-| Choisir les technologies qui conviennent | Python, Flask, scikit-learn, HTML/CSS/JavaScript, fichier CSV | [§17](#17--technologies-rôle-et-justification-de-chaque-choix) |
-| Expliquer à quoi sert chaque bibliothèque | Tableau « à quoi il sert » pour chaque outil | [§17](#17--technologies-rôle-et-justification-de-chaque-choix) |
-| Justifier ses choix (pourquoi cet outil plutôt qu'un autre) | Colonne « pourquoi lui plutôt qu'un autre » + pourquoi pas un LLM | [§17](#17--technologies-rôle-et-justification-de-chaque-choix), [§5.5](#5--la-méthode) |
-| Créer une interface simple, moderne et facile à utiliser | Site à une page, exemples cliquables, résultat coloré, barres animées, adapté au téléphone | [§10](#10--le-site-web) |
-| Utiliser réellement une technique d'IA, avec choix expliqués | NLP : TF-IDF + régression logistique entraînée sur 2 310 e-mails | [§5](#5--la-méthode) |
-| Réaliser des tests pour vérifier le fonctionnement | 27 tests automatiques + évaluation sur 3 jeux de test | [§18](#18--tests-de-lapplication), [§7](#7--résultats-détaillés) |
-| Présenter les résultats obtenus | Notes, rapport par catégorie, matrice de confusion, erreurs | [§3](#3--résultats-en-un-coup-dœil), [§7](#7--résultats-détaillés), [§8](#8--la-matrice-de-confusion), [§9](#9--analyse-des-erreurs) |
-| Présenter les problèmes rencontrés | 10 problèmes réels, leur cause et leur solution | [§19](#19--problèmes-rencontrés-et-solutions) |
-
----
-
 ## 📑 Table des matières
 
 1. [Objectif du projet](#1--objectif-du-projet)
