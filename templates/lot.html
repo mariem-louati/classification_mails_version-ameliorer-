@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block contenu %}
+<section class="intro">
+  <h1>Analyse en lot</h1>
+  <p>Importe une boîte mail entière : l'IA classe tout, compte, et met les urgences en premier.</p>
+</section>
+
+<section class="carte">
+  <h2>1. Importer tes e-mails</h2>
+  <div class="grille">
+    <div>
+      <label class="depot" for="fichier" id="depot">
+        <strong>📎 Choisir un fichier</strong>
+        <span id="nom-fichier">.csv, .xlsx ou .txt · {{ max_mo }} Mo maximum</span>
+      </label>
+      <input type="file" id="fichier" accept=".csv,.xlsx,.xls,.txt" hidden>
+      <p class="aide">Le fichier doit contenir une colonne avec le texte des e-mails (<code>message</code>, <code>email</code>, <code>texte</code>…). Elle est détectée automatiquement.</p>
+      <p class="aide"><a class="lien-fort" href="/exemple.csv">⬇️ Télécharger un fichier d'exemple (42 e-mails)</a></p>
+    </div>
+    <div>
+      <textarea id="lot-texte" rows="7" placeholder="…ou colle tes e-mails ici, un par ligne."></textarea>
+      <p class="aide">Si un fichier est choisi, il est utilisé à la place du texte collé.</p>
+    </div>
+  </div>
+  <button class="bouton" id="lot-analyser" type="button">Analyser le lot</button>
+  <p class="aide">🔒 Rien n'est enregistré sur le serveur : les e-mails sont analysés puis oubliés. Maximum 500 e-mails par analyse.</p>
+  <p id="lot-erreur" class="erreur" hidden></p>
+</section>
+
+<section id="lot-resultat" hidden>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="carte espace">
+    <h2>2. Répartition par catégorie</h2>
+    <div id="repartition"></div>
+  </div>
+
+  <div class="carte espace">
+    <h2>3. Tri par bloc</h2>
+    <p class="aide">Clique sur une catégorie pour ne voir que ce bloc. Les urgences sont toujours en premier.</p>
+    <div class="filtres" id="filtres"></div>
+    <div class="actions">
+      <button class="bouton petit" id="export-tout" type="button">⬇️ Tout télécharger (CSV)</button>
+      <button class="bouton petit secondaire" id="export-bloc" type="button">⬇️ Télécharger ce bloc</button>
+    </div>
+    <div class="tableau-defilant">
+      <table id="tableau">
+        <thead><tr><th>#</th><th>Catégorie</th><th>Confiance</th><th>E-mail</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block script %}
+<script>
+  const CATEGORIES = {{ categories | tojson }};
+  const ORDRE = {{ ordre | tojson }};
+</script>
+<script src="{{ url_for('static', filename='lot.js') }}"></script>
+{% endblock %}
