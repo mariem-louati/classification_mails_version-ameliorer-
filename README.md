@@ -33,7 +33,7 @@ La 6e catégorie est née d'un problème constaté en testant : sans elle, « he
 
 ## 3. Résultats
 
-Tous ces e-mails de test sont absents de l'entraînement.
+Aucun de ces e-mails de test n'est copié à l'identique dans l'entraînement.
 
 | Jeu de test | Taille | Bonnes réponses |
 |---|---|---|
@@ -47,24 +47,26 @@ Le test à retenir est le dernier : 72 phrases libres, 12 par catégorie, écrit
 
 Nous avons fusionné deux projets, qui avaient chacun leur jeu de données :
 
-- **Jeu A** : 20 158 e-mails longs de type commerce en ligne, répartis en 76 intentions (colonne `intention` du fichier d'origine), chacune rattachée à une seule des 5 catégories du sujet (de 11 à 19 intentions par catégorie) : 20 000 e-mails synthétiques, 98 marqués « original » et 60 écrits à la main pour le test. Les 20 000 e-mails synthétiques ont été téléchargés sur Internet ([À COMPLÉTER : nom du jeu de données et lien]) ;
+- **Jeu A** : 20 158 e-mails longs de type commerce en ligne, répartis en 76 intentions (colonne `intention` du fichier d'origine), chacune rattachée à une seule des 5 catégories du sujet (de 11 à 19 intentions par catégorie) : 20 000 e-mails synthétiques, 98 marqués « original » et 60 écrits à la main pour le test. Les 20 000 e-mails synthétiques sont ceux du fichier `emails_5_classes.csv` de notre premier projet ; leur méthode de génération n'est pas documentée ici ;
 - **Jeu B** : 510 e-mails courts de type université / administration, écrits en partie à la main et en partie avec l'aide d'une IA.
+
+Nous avons aussi utilisé le corpus Enron (version du 7 mai 2015, https://www.cs.cmu.edu/~enron/), avec des modifications.
 
 Le fichier utilisé pour l'entraînement et les tests est fourni dans `data/emails_fusion.csv` (2 862 e-mails). Le jeu A complet n'est pas dans le dépôt : seul un échantillon y figure.
 
-Chaque modèle seul échouait sur le style de l'autre. Mesures faites avant l'ajout du spam :
+Chaque modèle seul échouait sur le style de l'autre. Mesures faites sans la catégorie spam :
 
 | Modèle | Test jeu B | Test e-mails à la main | Test jeu A |
 |---|---|---|---|
-| Entraîné sur B seul | 99 % | 56,7 % | 63,3 % |
-| Entraîné sur A seul | 70 % | 80 % | 100 % |
+| Entraîné sur B seul | 100 % | 61,7 % | 71,7 % |
+| Entraîné sur A seul | 73 % | 85 % | 99,7 % |
 | **Fusion A + B** | **100 %** | **85 %** | **99,7 %** |
 
 **Entraînement (2 310 e-mails)** : 410 du jeu B, 1 500 du jeu A (300 par catégorie, pour ne pas noyer le jeu B) et 400 exemples de spam. Les classes sont équilibrées.
 
 **Spam** : le script `0_ajouter_categorie_spam.py` génère des mots seuls, du charabia, du bavardage personnel, de l'anglais, de la darija, des publicités et des symboles.
 
-**Anti-triche** : `1_verifier_donnees.py` vérifie qu'aucun e-mail de test n'est dans l'entraînement (0 doublon, 0 e-mail commun).
+**Anti-triche** : `1_verifier_donnees.py` vérifie qu'aucun e-mail de test n'est dans l'entraînement (0 doublon, 0 e-mail identique en commun).
 
 ## 5. Méthode
 
@@ -74,7 +76,7 @@ Chaque e-mail passe par trois étapes (`classification.py`) :
 2. **Le modèle** : TF-IDF sur les mots et sur les groupes de lettres, puis régression logistique. Il donne une probabilité pour chacune des 6 catégories.
 3. **Règle « pas sûr »** : si la meilleure probabilité est sous 30 %, le message est classé hors sujet. Sous 40 %, il est signalé « à vérifier ».
 
-Le TF-IDF donne plus de poids aux mots rares et révélateurs (« remboursement ») qu'aux mots courants (« bonjour »). Les groupes de lettres rendent le modèle robuste aux fautes et aux conjugaisons : ils ont fait passer le test manuel de 78 % à 85 %.
+Le TF-IDF donne plus de poids aux mots rares et révélateurs (« remboursement ») qu'aux mots courants (« bonjour »). Les groupes de lettres rendent le modèle robuste aux fautes et aux conjugaisons : ils ont fait passer le test manuel de 78 % à 85 % (mesure sans le spam).
 
 ## 6. Les fichiers
 
@@ -86,12 +88,15 @@ Le TF-IDF donne plus de poids aux mots rares et révélateurs (« remboursement 
 | `3_evaluer_modele.py` | Calcule les notes sur les trois jeux de test |
 | `4_analyser_erreurs.py` | Crée la matrice de confusion et liste les erreurs |
 | `5_tester_email.py` | Teste un e-mail dans le terminal |
-| `6_tester_application.py` | 28 tests automatiques de l'application |
+| `6_tester_application.py` | 27 tests automatiques de l'application |
 | `app.py` | Le site web (Flask) |
 | `classification.py`, `lot.py` | Règles + modèle, et analyse en lot |
 | `config.py` | Réglages : catégories, seuils, limites |
 | `templates/`, `static/` | Pages HTML, CSS, JavaScript |
 | `data/` | `emails_fusion.csv` (2 862 e-mails) et un fichier d'exemple pour le lot |
+| `modele/` | Le modèle sauvegardé et les notes |
+| `requirements.txt` | Les bibliothèques à installer |
+| `render.yaml`, `Procfile` | Réglages pour la mise en ligne |
 
 ## 7. Matrice de confusion et erreurs
 
@@ -99,7 +104,7 @@ Le TF-IDF donne plus de poids aux mots rares et révélateurs (« remboursement 
 
 Chaque ligne est la vraie catégorie, chaque colonne la réponse du modèle. La diagonale correspond aux bonnes réponses ; toute autre case est une confusion. Un simple pourcentage dit que le modèle se trompe, la matrice dit **où**.
 
-On y voit que les demandes de rendez-vous sont les plus confondues (2 prises pour de l'information, 2 pour de l'urgence). Les erreurs viennent surtout de :
+On y voit que les demandes de rendez-vous et d'information sont les moins bien reconnues (8 sur 12 chacune). Pour les rendez-vous, 2 sont prises pour de l'information et 2 pour de l'urgence. Les erreurs viennent surtout de :
 
 - mots piégeux (« aujourd'hui », « demain ») qui poussent vers l'urgence ;
 - rendez-vous exprimés sans le mot « rendez-vous » (« se voir », « passer en boutique ») ;
@@ -115,6 +120,7 @@ Le modèle compte des mots, il ne comprend pas le sens.
 | `/` | Analyser un e-mail : catégorie, confiance, probabilités des 6 catégories |
 | `/lot` | Analyse en lot (voir ci-dessous) |
 | `/evaluation` | Notes du modèle et matrice de confusion |
+| `/sante` | Vérifier que le site est en marche |
 
 **Analyse en lot.** On importe un fichier `.csv`, `.xlsx` ou `.txt` (ou on colle des e-mails, un par ligne). La colonne de texte est détectée automatiquement. Le site affiche le nombre et le pourcentage d'e-mails par catégorie, met les urgences en premier, permet de filtrer par catégorie et de télécharger le résultat en CSV. Aucun e-mail n'est enregistré sur le serveur. Limites réglables dans `config.py` : 5 000 e-mails et 10 Mo par analyse.
 
@@ -125,7 +131,7 @@ Une API existe aussi : `POST /api/classer` (un e-mail) et `POST /api/lot` (un fi
 | Outil | Rôle | Pourquoi lui plutôt qu'un autre |
 |---|---|---|
 | **Python** | Langage du projet | Standard de l'IA |
-| **scikit-learn** | TF-IDF, régression logistique, métriques | TensorFlow, PyTorch, Transformers ou LangChain sont trop lourds pour 2 310 e-mails courts et pour un hébergement gratuit |
+| **scikit-learn** | TF-IDF, régression logistique, métriques | TensorFlow, PyTorch, Transformers ou LangChain sont trop lourds pour 2 310 e-mails et pour un hébergement gratuit |
 | **TF-IDF** | Transforme le texte en nombres | CountVectorizer ne distingue pas mots rares et mots courants ; les embeddings sont plus lourds |
 | **Régression logistique** | Classe et donne des probabilités | SVM : pas de probabilités natives ; réseau de neurones : disproportionné |
 | **pandas, numpy** | Lecture et traitement des données | Le module `csv` est trop bas niveau |
@@ -143,13 +149,13 @@ Une API existe aussi : `POST /api/classer` (un e-mail) et `POST /api/lot` (un fi
 
 ## 10. Tests
 
-`py 6_tester_application.py` lance **28 tests**, tous réussis. Ils vérifient :
+`py 6_tester_application.py` lance **27 tests**, tous réussis. Ils vérifient :
 
 - les pages et les fichiers du design ;
 - les cas d'erreur de l'API (e-mail vide, trop long…) ;
 - la règle « moins de 3 mots » (`hello`, `test`, `???`…) ;
 - une phrase claire par catégorie et les messages qui étaient mal classés au début ;
-- l'analyse en lot (colonnes détectées, urgences en premier, limite, gros lot de 3 000 e-mails) ;
+- l'analyse en lot (colonnes détectées, urgences en premier, limite du nombre d'e-mails) ;
 - des notes minimales du modèle et l'absence de fuite de données.
 
 Ces tests vérifient que l'application fonctionne ; la section 3 mesure sa qualité. Le site en ligne a aussi été testé à la main.
@@ -158,13 +164,13 @@ Ces tests vérifient que l'application fonctionne ; la section 3 mesure sa quali
 
 | Problème | Cause | Solution |
 |---|---|---|
-| Notes de 99,9 % trompeuses | Données presque entièrement générées | 72 e-mails écrits à la main comme test indépendant |
+| Notes de 99,9 % trompeuses | Données presque entièrement générées | 72 e-mails écrits à la main, jamais utilisés à l'entraînement |
 | Chaque projet échouait sur les données de l'autre | Styles très différents (courts / longs) | Fusion des deux jeux de données |
 | « hello » classé Urgence | Le modèle doit toujours choisir une catégorie | Catégorie Spam / Hors sujet et deux règles de sécurité |
 | Design de Streamlit limité | Style imposé | Réécriture en Flask + HTML/CSS/JavaScript |
 | Plantage au démarrage sous Windows | Le mode debug de Flask chargeait le modèle deux fois ; modèle créé avec une autre version de scikit-learn | `use_reloader=False` et ré-entraînement sur la machine |
 | Site en ligne lent à s'ouvrir (environ 1 minute) | Render gratuit endort le site après environ 15 min d'inactivité | Page `/sante` pour un moniteur gratuit (UptimeRobot, 1 visite / 5 min) |
-| Fichier de 20 000 e-mails refusé, puis 525 Mo de mémoire | Limite de 2 Mo ; traitement de tout le lot d'un coup | Limites dans `config.py`, traitement par paquets de 1 000 (192 Mo, 6 s pour 20 000 e-mails) |
+| Fichier de 20 000 e-mails refusé, puis 525 Mo de mémoire | Limite de 2 Mo ; traitement de tout le lot d'un coup | Limites fixées dans `config.py` : 5 000 e-mails et 10 Mo par analyse |
 | Page d'évaluation affichant encore « 60 e-mails » | Nombre écrit en dur dans des fichiers | Nombre calculé automatiquement |
 
 ## 12. Installation et mise en ligne
@@ -186,13 +192,16 @@ py app.py
 
 Puis ouvrir http://127.0.0.1:5000. Cette adresse ne fonctionne que sur votre ordinateur ; le site est aussi en ligne (lien en haut de la page).
 
-**En ligne :** envoyer le projet sur GitHub, puis sur render.com choisir *New > Blueprint* et sélectionner le dépôt. Render lit `render.yaml`, installe les bibliothèques, ré-entraîne le modèle et lance `gunicorn app:app --timeout 120`.
+**En ligne :** envoyer le projet sur GitHub, puis sur render.com choisir *New > Blueprint* et sélectionner le dépôt. Render lit `render.yaml`, installe les bibliothèques, ré-entraîne le modèle et lance `gunicorn app:app`.
 
 ## 13. Limites et améliorations
 
 - Le modèle ne comprend ni le sens ni la négation (« ce n'est pas urgent » contient « urgent »). Des embeddings multilingues ou un modèle comme CamemBERT amélioreraient les résultats.
 - Les exemples de spam sont générés par un script, pas collectés dans de vrais courriers indésirables.
 - Le test manuel est petit (72 e-mails) : agrandir ce test rendrait la mesure plus fiable.
+- Ce test a aussi servi à comparer des réglages : il n'est pas totalement indépendant.
+- Certains spams de test sont très proches de ceux de l'entraînement (majuscules, ponctuation, début de phrase) : la note sur le spam est sans doute trop optimiste.
+- Un vrai message de moins de 3 mots, comme « Au secours ! », est classé en spam.
 - Le site est public et sans identification : suffisant pour une démonstration, pas pour de vrais e-mails d'entreprise.
 - Évolution possible : connexion directe à Gmail (API Gmail) ou Outlook (Microsoft Graph), ou automatisation via Zapier, Make ou Power Automate, pour trier les e-mails dès leur arrivée.
 
