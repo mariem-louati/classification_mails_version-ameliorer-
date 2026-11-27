@@ -76,6 +76,22 @@ Chaque e-mail passe par trois étapes (`classification.py`) :
 2. **Le modèle** : TF-IDF sur les mots et sur les groupes de lettres, puis régression logistique. Il donne une probabilité pour chacune des 6 catégories.
 3. **Règle « pas sûr »** : si la meilleure probabilité est sous 30 %, le message est classé hors sujet. Sous 40 %, il est signalé « à vérifier ».
 
+```text
+E-mail
+  │
+  ▼
+Moins de 3 mots ? ── oui ──► Spam / Hors sujet
+  │ non
+  ▼
+Le modèle calcule 6 probabilités
+  │
+  ▼
+Meilleure probabilité sous 30 % ? ── oui ──► Spam / Hors sujet (à vérifier)
+  │ non
+  ▼
+Catégorie du modèle (« à vérifier » si sous 40 %)
+```
+
 Le TF-IDF donne plus de poids aux mots rares et révélateurs (« remboursement ») qu'aux mots courants (« bonjour »). Les groupes de lettres rendent le modèle robuste aux fautes et aux conjugaisons : ils ont fait passer le test manuel de 78 % à 85 % (mesure sans le spam).
 
 ## 6. Les fichiers
@@ -88,7 +104,7 @@ Le TF-IDF donne plus de poids aux mots rares et révélateurs (« remboursement 
 | `3_evaluer_modele.py` | Calcule les notes sur les trois jeux de test |
 | `4_analyser_erreurs.py` | Crée la matrice de confusion et liste les erreurs |
 | `5_tester_email.py` | Teste un e-mail dans le terminal |
-| `6_tester_application.py` | 27 tests automatiques de l'application |
+| `6_tester_application.py` | 31 tests automatiques de l'application |
 | `app.py` | Le site web (Flask) |
 | `classification.py`, `lot.py` | Règles + modèle, et analyse en lot |
 | `config.py` | Réglages : catégories, seuils, limites |
@@ -149,7 +165,7 @@ Une API existe aussi : `POST /api/classer` (un e-mail) et `POST /api/lot` (un fi
 
 ## 10. Tests
 
-`py 6_tester_application.py` lance **27 tests**, tous réussis. Ils vérifient :
+`py 6_tester_application.py` lance **31 tests**, tous réussis. Ils vérifient :
 
 - les pages et les fichiers du design ;
 - les cas d'erreur de l'API (e-mail vide, trop long…) ;
@@ -202,6 +218,7 @@ Puis ouvrir http://127.0.0.1:5000. Cette adresse ne fonctionne que sur votre ord
 - Ce test a aussi servi à comparer des réglages : il n'est pas totalement indépendant.
 - Certains spams de test sont très proches de ceux de l'entraînement (majuscules, ponctuation, début de phrase) : la note sur le spam est sans doute trop optimiste.
 - Un vrai message de moins de 3 mots, comme « Au secours ! », est classé en spam.
+- Chaque e-mail ne reçoit qu'une seule catégorie, même s'il est à la fois une réclamation et une urgence.
 - Le site est public et sans identification : suffisant pour une démonstration, pas pour de vrais e-mails d'entreprise.
 - Évolution possible : connexion directe à Gmail (API Gmail) ou Outlook (Microsoft Graph), ou automatisation via Zapier, Make ou Power Automate, pour trier les e-mails dès leur arrivée.
 
