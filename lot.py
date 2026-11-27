@@ -7,8 +7,9 @@ import pandas as pd
 from config import MAX_EMAILS_LOT, PRIORITE, SPAM
 
 # Noms de colonne reconnus automatiquement pour trouver le texte des e-mails
-NOMS_COLONNES = ["email_text", "email", "e-mail", "mail", "message", "messages", "texte",
-                 "text", "contenu", "corps", "body", "content", "courriel"]
+# (les noms "email" et "mail" sont en dernier : ils désignent souvent l'adresse de l'expéditeur)
+NOMS_COLONNES = ["email_text", "message", "messages", "texte", "text", "contenu", "corps",
+                 "body", "content", "courriel", "email", "e-mail", "mail"]
 
 
 class ErreurLot(ValueError):
@@ -30,10 +31,16 @@ def trouver_colonne(df):
 def _lire_csv(contenu):
     for encodage in ("utf-8-sig", "latin-1"):
         try:
-            try:   # détecte tout seul la virgule ou le point-virgule
-                return pd.read_csv(io.BytesIO(contenu), sep=None, engine="python", encoding=encodage)
-            except pd.errors.ParserError:
-                return pd.read_csv(io.BytesIO(contenu), encoding=encodage)
+            lignes = contenu.decode(encodage).splitlines()
+            premiere = lignes[0].strip().strip('"') if lignes else ""
+            # une première ligne qui finit par . ? ! est un e-mail : le fichier n'a pas d'en-tête
+            if premiere.endswith((".", "?", "!")):
+                return pd.DataFrame({"email_text": [l.strip().strip('"') for l in lignes]})
+            # le séparateur est cherché dans l'en-tête seulement
+            separateur = max(",;\t|", key=premiere.count)
+            if separateur not in premiere:
+                separateur = "\x1f"   # une seule colonne
+            return pd.read_csv(io.BytesIO(contenu), sep=separateur, encoding=encodage)
         except UnicodeDecodeError:
             continue
         except Exception:

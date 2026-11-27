@@ -68,7 +68,7 @@ function afficher() {
     kpis.appendChild(k);
   });
   if (r.tronque) {
-    const avert = creer("p", "alerte", "⚠️ Seuls les 500 premiers e-mails ont été analysés.");
+    const avert = creer("p", "alerte", "⚠️ Seuls les " + r.total + " premiers e-mails ont été analysés.");
     kpis.after(avert);
     setTimeout(() => avert.remove(), 8000);
   }

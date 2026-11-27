@@ -4,12 +4,14 @@ import joblib
 from flask import Flask, jsonify, render_template, request
 from flask import send_from_directory
 from classification import classer as classer_email, classer_liste
-from config import (AUTEUR, CATEGORIES, DOSSIER, MATRICE, MAX_TAILLE_FICHIER_MO, MODELE,
+from config import (AUTEUR, CATEGORIES, DOSSIER, MATRICE, MAX_EMAILS_LOT, MAX_TAILLE_FICHIER_MO, MODELE,
                     NOM_PROJET, PRIORITE, SCORES, SOUS_TITRE)
 from lot import ErreurLot, construire_rapport, lire_fichier, lire_texte_colle, limiter
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = (MAX_TAILLE_FICHIER_MO + 1) * 1024 * 1024
+# le texte collé a la même limite de taille que les fichiers
+app.config["MAX_FORM_MEMORY_SIZE"] = app.config["MAX_CONTENT_LENGTH"]
 modele = joblib.load(MODELE)  # chargé une seule fois au démarrage
 
 contexte = dict(nom_projet=NOM_PROJET, auteur=AUTEUR, sous_titre=SOUS_TITRE, categories=CATEGORIES, ordre=PRIORITE)
@@ -38,7 +40,8 @@ def classer():
 
 @app.route("/lot")
 def lot():
-    return render_template("lot.html", max_mo=MAX_TAILLE_FICHIER_MO, **contexte)
+    return render_template("lot.html", max_mo=MAX_TAILLE_FICHIER_MO,
+                           max_emails=MAX_EMAILS_LOT, **contexte)
 
 
 @app.route("/exemple.csv")

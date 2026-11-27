@@ -137,6 +137,26 @@ class TestAnalyseEnLot(unittest.TestCase):
         d = lot_fichier("x.csv", csv).get_json()
         self.assertEqual(d["lignes"][0]["categorie"], "Demande administrative")
 
+    def test_csv_une_seule_colonne(self):
+        for nom in ["message", "demande"]:
+            csv = f"{nom}\nBonjour, je veux un rendez-vous\nMa commande est en retard\n".encode("utf-8")
+            d = lot_fichier("x.csv", csv).get_json()
+            self.assertEqual({l["email"] for l in d["lignes"]},
+                             {"Bonjour, je veux un rendez-vous", "Ma commande est en retard"})
+
+    def test_csv_colonnes_email_et_message(self):
+        csv = "email,message\na@x.fr,Je voudrais prendre rendez-vous mardi.\n".encode("utf-8")
+        d = lot_fichier("x.csv", csv).get_json()
+        self.assertEqual(d["lignes"][0]["email"], "Je voudrais prendre rendez-vous mardi.")
+
+    def test_csv_sans_en_tete(self):
+        csv = "Je voudrais un rendez-vous.\nMa commande est en retard.\n".encode("utf-8")
+        self.assertEqual(lot_fichier("x.csv", csv).get_json()["total"], 2)
+
+    def test_gros_texte_colle(self):
+        ligne = "Je voudrais prendre rendez-vous la semaine prochaine si possible, merci beaucoup. " * 2
+        self.assertEqual(lot_texte("\n".join([ligne] * 4000)).status_code, 200)
+
     def test_fichier_exemple_fourni(self):
         with open("data/exemple_boite_mail.csv", "rb") as f:
             d = lot_fichier("exemple.csv", f.read()).get_json()
@@ -148,7 +168,7 @@ class TestAnalyseEnLot(unittest.TestCase):
         self.assertEqual(lot_texte("   \n  \n").status_code, 400)
         self.assertEqual(lot_fichier("doc.pdf", b"%PDF").status_code, 400)
 
-    def test_limite_de_500_emails(self):
+    def test_limite_du_lot(self):
         beaucoup = "\n".join(f"Pourriez-vous m'indiquer les horaires numéro {i} ?" for i in range(MAX_EMAILS_LOT + 20))
         d = lot_texte(beaucoup).get_json()
         self.assertEqual(d["total"], MAX_EMAILS_LOT)
