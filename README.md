@@ -1,26 +1,34 @@
 # Classification automatique des e-mails
 
-Projet réalisé par **MARIEM LOUATI & MOLKA HAOUAMI**
 
-**Site en ligne : https://classification-emails-s5yo.onrender.com/**
 
-> Sujet 3 : analyser les e-mails reçus et les classer automatiquement (réclamation, demande d'information, demande de rendez-vous, demande administrative, urgence). IA : NLP + classification.
+
+**Sujet 3 :** Analyser les e-mails reçus et les classer automatiquement en cinq catégories : Réclamation, Demande d'information, Demande de rendez-vous, Demande administrative et Urgence.
+
+**Approche utilisée :** NLP (traitement automatique du langage naturel) + Machine Learning.
 
 ---
 
-## 1. Objectif
+## 1. Présentation et objectif du projet
 
-Un service client reçoit des centaines d'e-mails par jour. Les trier à la main prend du temps, et un message urgent peut se perdre. Notre application :
+Un service client reçoit parfois des centaines d'e-mails par jour. Leur classement manuel prend du temps et un message urgent risque de passer inaperçu.
 
-- lit un e-mail en français et le classe dans l'une des 5 catégories du sujet ;
-- écarte ce qui n'est pas un vrai e-mail (« hello », charabia, publicité) dans une 6e catégorie, **Spam / Hors sujet** ;
-- indique un pourcentage de confiance ;
-- traite une boîte mail entière d'un coup (analyse en lot) et donne le nombre et le pourcentage d'e-mails par catégorie ;
-- est accessible en ligne.
+Notre objectif est de développer une application capable de lire les e-mails en français et de les classer automatiquement selon leur contenu.
 
-La 6e catégorie est née d'un problème constaté en testant : sans elle, « hello » ou « bonjour » étaient classés Urgence, car le modèle est obligé de choisir une catégorie.
+L'application permet de :
 
-## 2. Les catégories
+- Classer chaque e-mail dans l'une des cinq catégories du sujet.
+- Détecter les messages qui ne correspondent pas à un véritable e-mail et les placer dans une sixième catégorie : Spam / Hors sujet.
+- Afficher un pourcentage de confiance pour chaque prédiction.
+- Analyser plusieurs e-mails simultanément grâce à l'analyse en lot.
+- Afficher le nombre et le pourcentage de messages par catégorie.
+- Filtrer et exporter les résultats au format CSV.
+
+La catégorie Spam / Hors sujet a été ajoutée après avoir constaté que des messages très courts comme « hello » pouvaient être classés à tort comme des urgences.
+
+## 2. Les catégories de classification
+
+Le modèle distingue six catégories :
 
 | Catégorie | Exemple |
 |---|---|
@@ -29,200 +37,389 @@ La 6e catégorie est née d'un problème constaté en testant : sans elle, « he
 | Demande de rendez-vous | « Serait-il possible de fixer un rendez-vous jeudi matin ? » |
 | Demande administrative | « Pourriez-vous m'envoyer une attestation de scolarité ? » |
 | Urgence | « URGENT : on a débité ma carte sans mon accord ! » |
-| Spam / Hors sujet | « hello », « azerty », « Gagnez un iPhone, cliquez ici ! » |
+| Spam / Hors sujet | « hello », « azerty », « Gagnez un iPhone ! » |
 
-## 3. Résultats
+## 3. Dataset : sources et constitution des données
 
-Aucun de ces e-mails de test n'est copié à l'identique dans l'entraînement.
+Nous avons utilisé plusieurs ensembles de données présentant des styles d'e-mails différents.
 
-| Jeu de test | Taille | Bonnes réponses |
-|---|---|---|
-| E-mails courts (style administratif) | 120 | 100 % |
-| E-mails longs (style commerce) | 360 | 99,7 % |
-| **E-mails écrits à la main** | 72 | **84,7 %** |
+### 3.1. Les sources
 
-Le test à retenir est le dernier : 72 phrases libres, 12 par catégorie, écrites à la main. Avec si peu d'e-mails, la note est précise à environ ± 8 points. Le modèle y fait 11 erreurs. Les réclamations et le spam sont retrouvés à 100 %. Les chiffres affichés sur le site peuvent différer d'un point, car le modèle est ré-entraîné à chaque déploiement.
+**Jeu A : e-mails longs**
 
-## 4. Les données
+- 20 158 e-mails longs de type commerce en ligne.
+- Répartis en 76 intentions, rattachées aux cinq catégories du sujet.
+- 20 000 e-mails synthétiques.
+- 98 e-mails marqués « original ».
+- 60 e-mails écrits à la main pour le test.
 
-Nous avons fusionné deux projets, qui avaient chacun leur jeu de données :
+Les 20 000 e-mails synthétiques proviennent du fichier `emails_5_classes.csv` de notre premier projet. Leur méthode de génération n'est pas documentée.
 
-- **Jeu A** : 20 158 e-mails longs de type commerce en ligne, répartis en 76 intentions (colonne `intention` du fichier d'origine), chacune rattachée à une seule des 5 catégories du sujet (de 11 à 19 intentions par catégorie) : 20 000 e-mails synthétiques, 98 marqués « original » et 60 écrits à la main pour le test. Les 20 000 e-mails synthétiques sont ceux du fichier `emails_5_classes.csv` de notre premier projet ; leur méthode de génération n'est pas documentée ici ;
-- **Jeu B** : 510 e-mails courts de type université / administration, écrits en partie à la main et en partie avec l'aide d'une IA.
+**Jeu B : e-mails courts**
 
-Nous avons aussi utilisé le corpus Enron (version du 7 mai 2015, https://www.cs.cmu.edu/~enron/), avec des modifications.
+- 510 e-mails de type université / administration.
+- Écrits en partie à la main et en partie avec l'aide d'une IA.
 
-Le fichier utilisé pour l'entraînement et les tests est fourni dans `data/emails_fusion.csv` (2 862 e-mails). Le jeu A complet n'est pas dans le dépôt : seul un échantillon y figure.
+**Corpus Enron**
 
-Chaque modèle seul échouait sur le style de l'autre. Mesures faites sans la catégorie spam :
+Nous avons également utilisé le corpus Enron, version du 7 mai 2015, avec des modifications.
 
-| Modèle | Test jeu B | Test e-mails à la main | Test jeu A |
-|---|---|---|---|
+Source : https://www.cs.cmu.edu/~enron/
+
+La contribution exacte du corpus Enron au fichier final doit être précisée à partir du processus de préparation des données.
+
+### 3.2. Fichier final
+
+Le fichier utilisé pour l'entraînement et les tests est :
+
+`data/emails_fusion.csv`
+
+Il contient :
+
+- 2 862 e-mails.
+- 4 colonnes : `email_text`, `category`, `source` et `split`.
+
+Le jeu A complet n'est pas présent dans le dépôt : seul un échantillon y est fourni.
+
+### 3.3. Répartition des données
+
+**Entraînement : 2 310 e-mails**
+
+| Source | Nombre d'e-mails |
+|---|---:|
+| Jeu A | 1 500 |
+| Jeu B | 410 |
+| Spam généré | 400 |
+| **Total** | **2 310** |
+
+Les 1 500 e-mails du jeu A correspondent à 300 exemples par catégorie parmi les cinq catégories initiales.
+
+**Tests : 552 e-mails**
+
+| Jeu de test | Nombre d'e-mails |
+|---|---:|
+| E-mails courts | 120 |
+| E-mails longs | 360 |
+| E-mails écrits à la main | 72 |
+| **Total** | **552** |
+
+Les trois jeux de test sont utilisés pour évaluer le comportement du modèle sur différents styles de messages.
+
+## 4. Prétraitement et préparation des données
+
+Avant l'entraînement, les données sont organisées pour permettre au modèle de les exploiter.
+
+Les principales opérations documentées sont :
+
+- Regroupement des jeux de données A et B.
+- Association de chaque e-mail à une catégorie.
+- Ajout d'exemples de Spam / Hors sujet.
+- Séparation des données d'entraînement et des données de test.
+- Transformation des textes en représentations numériques avec TF-IDF.
+
+Nous utilisons deux représentations complémentaires :
+
+- **TF-IDF sur les mots :** prend en compte les mots et les groupes de un à deux mots.
+- **TF-IDF sur les caractères :** prend en compte les groupes de deux à cinq lettres afin de mieux reconnaître les fautes et les différentes formes des mots.
+
+Les opérations détaillées de nettoyage du texte ne sont pas documentées dans cette version.
+
+## 5. Algorithme et modèle utilisés
+
+Notre projet utilise une méthode de traitement automatique du langage naturel (NLP) associée à un algorithme de classification.
+
+### 5.1. TF-IDF
+
+TF-IDF transforme les textes en valeurs numériques exploitables par le modèle.
+
+Cette méthode donne davantage d'importance aux mots caractéristiques d'un message qu'aux mots très fréquents.
+
+Exemple :
+
+- « remboursement » peut être un mot révélateur d'une réclamation.
+- « bonjour » est un mot courant qui apporte moins d'informations sur la catégorie.
+
+Nous utilisons également des groupes de lettres pour rendre le modèle plus résistant aux fautes d'orthographe et aux conjugaisons.
+
+### 5.2. Régression logistique
+
+La régression logistique est l'algorithme utilisé pour classifier les e-mails.
+
+Elle calcule une probabilité pour chacune des six catégories et permet de retenir la catégorie ayant le score le plus élevé.
+
+### 5.3. Paramètres du modèle
+
+| Composant | Paramètres |
+|---|---|
+| TF-IDF sur les mots | Groupes de 1 à 2 mots, `sublinear_tf` |
+| TF-IDF sur les caractères | Groupes de 2 à 5 lettres, `min_df = 2` |
+| Régression logistique | `C = 10`, `max_iter = 2000`, `random_state = 42` |
+
+### 5.4. Pourquoi ce choix ?
+
+Nous avons choisi TF-IDF et la régression logistique car cette combinaison est légère, rapide, explicable et adaptée à notre volume de données.
+
+Elle permet également d'obtenir des probabilités utiles pour gérer les messages incertains.
+
+## 6. Pipeline de décision
+
+Chaque e-mail passe par trois étapes :
+
+**Étape 1 : règle des messages trop courts**
+
+Si le message contient moins de trois mots, il est classé directement dans Spam / Hors sujet.
+
+**Étape 2 : classification par le modèle**
+
+Le modèle calcule six probabilités, une pour chaque catégorie.
+
+**Étape 3 : vérification de la confiance**
+
+- Si la meilleure probabilité est inférieure à 30 %, le message est classé Spam / Hors sujet.
+- Si elle est comprise entre 30 % et 40 %, la catégorie est conservée, mais le message est signalé « à vérifier ».
+- À partir de 40 %, la catégorie est conservée sans ce signalement.
+
+Cette organisation permet de limiter certaines classifications peu fiables.
+
+## 7. Méthode d'entraînement
+
+L'entraînement est réalisé avec les 2 310 e-mails prévus à cet effet.
+
+Les principales étapes sont :
+
+1. Charger les données d'entraînement.
+2. Transformer les textes avec les deux représentations TF-IDF.
+3. Entraîner la régression logistique sur les données préparées.
+4. Sauvegarder le modèle pour qu'il puisse être utilisé par l'application.
+
+Le modèle sauvegardé est ensuite chargé lors de la classification des nouveaux e-mails.
+
+Le script principal d'entraînement est `2_entrainer_modele.py`.
+
+## 8. Protocole de test et évaluation
+
+Pour évaluer le modèle, nous avons utilisé trois jeux de test distincts, jamais utilisés pour son entraînement.
+
+### 8.1. Les jeux de test
+
+| Jeu | Taille | Description |
+|---|---:|---|
+| Courts | 120 | E-mails de style administratif |
+| Longs | 360 | E-mails de style commerce |
+| Écrits à la main | 72 | Phrases libres, 12 par catégorie |
+
+Le test écrit à la main est particulièrement intéressant, car il permet de vérifier le comportement du modèle sur des formulations différentes de celles utilisées pendant l'entraînement.
+
+Le script `1_verifier_donnees.py` vérifie l'absence de doublons et d'e-mails identiques entre l'entraînement et les tests.
+
+### 8.2. Métriques d'évaluation
+
+Nous utilisons les éléments suivants pour évaluer le modèle :
+
+| Métrique | Rôle |
+|---|---|
+| Accuracy | Pourcentage de prédictions correctes |
+| Matrice de confusion | Identifie les catégories correctement classées et les confusions |
+| Précision (Precision) | Mesure la proportion de prédictions d'une catégorie qui sont correctes |
+| Rappel (Recall) | Mesure la proportion des e-mails d'une catégorie correctement retrouvés |
+| F1-score | Combine la précision et le rappel |
+
+Les valeurs de précision, rappel et F1-score par catégorie doivent être ajoutées à partir du rapport effectivement produit par le script d'évaluation. Les résultats ci-dessous présentent les accuracies disponibles.
+
+### 8.3. Résultats obtenus
+
+| Jeu de test | Bonnes réponses |
+|---|---:|
+| E-mails courts | 100 % |
+| E-mails longs | 99,7 % |
+| E-mails écrits à la main | 84,7 % |
+
+Le résultat le plus représentatif est celui du test écrit à la main :
+
+- 72 phrases libres.
+- 12 phrases par catégorie.
+- 84,7 % de bonnes réponses.
+- 11 erreurs.
+
+Avec seulement 72 e-mails, cette mesure reste approximative, avec une incertitude estimée à environ ± 8 points.
+
+Les réclamations et le spam ont été retrouvés à 100 % dans ce test.
+
+**Remarque :** le test manuel a également servi à comparer certains réglages du modèle. Il n'est donc pas totalement indépendant.
+
+## 9. Pourquoi fusionner les deux jeux de données ?
+
+Nous avons constaté que les modèles entraînés séparément ne fonctionnaient pas aussi bien sur les styles de messages différents.
+
+Les résultats, mesurés sans la catégorie Spam, sont les suivants :
+
+| Modèle | Test jeu B | Test écrit à la main | Test jeu A |
+|---|---:|---:|---:|
 | Entraîné sur B seul | 100 % | 61,7 % | 71,7 % |
 | Entraîné sur A seul | 73 % | 85 % | 99,7 % |
-| **Fusion A + B** | **100 %** | **85 %** | **99,7 %** |
+| Fusion A + B | 100 % | 85 % | 99,7 % |
 
-**Entraînement (2 310 e-mails)** : 410 du jeu B, 1 500 du jeu A (300 par catégorie, pour ne pas noyer le jeu B) et 400 exemples de spam. Les classes sont équilibrées.
+La fusion permet donc de combiner les points forts des deux jeux de données et d'obtenir des résultats équivalents ou meilleurs sur les trois tests.
 
-**Spam** : le script `0_ajouter_categorie_spam.py` génère des mots seuls, du charabia, du bavardage personnel, de l'anglais, de la darija, des publicités et des symboles.
+## 10. Technologies et bibliothèques utilisées
 
-**Vérification des données** : `1_verifier_donnees.py` vérifie qu'aucun e-mail de test n'est dans l'entraînement (0 doublon, 0 e-mail identique en commun).
-
-## 5. Méthode
-
-Chaque e-mail passe par trois étapes (`classification.py`) :
-
-1. **Règle « trop court »** : moins de 3 mots, donc Spam / Hors sujet.
-2. **Le modèle** : TF-IDF sur les mots et sur les groupes de lettres, puis régression logistique. Il donne une probabilité pour chacune des 6 catégories.
-3. **Règle « pas sûr »** : si la meilleure probabilité est sous 30 %, le message est classé hors sujet. Sous 40 %, il est signalé « à vérifier ».
-
-```text
-E-mail
-  │
-  ▼
-Moins de 3 mots ? ── oui ──► Spam / Hors sujet
-  │ non
-  ▼
-Le modèle calcule 6 probabilités
-  │
-  ▼
-Meilleure probabilité sous 30 % ? ── oui ──► Spam / Hors sujet (à vérifier)
-  │ non
-  ▼
-Catégorie du modèle (« à vérifier » si sous 40 %)
-```
-
-Le TF-IDF donne plus d'importance aux mots rares et révélateurs (« remboursement ») qu'aux mots courants (« bonjour »). 
-Les groupes de lettres rendent le modèle robuste aux fautes et aux conjugaisons : ils ont fait passer le test manuel de 78 % à 85 % (mesure sans le spam).
-
-## 6. Les fichiers
-
-| Fichier | Rôle |
-|---|---|
-| `0_ajouter_categorie_spam.py` | Ajoute les exemples de spam aux données |
-| `1_verifier_donnees.py` | Vérifie les données (doublons, fuite entre entraînement et test) |
-| `2_entrainer_modele.py` | Entraîne le modèle et le sauvegarde dans `modele/` |
-| `3_evaluer_modele.py` | Calcule les notes sur les trois jeux de test |
-| `4_analyser_erreurs.py` | Crée la matrice de confusion et liste les erreurs |
-| `5_tester_email.py` | Teste un e-mail dans le terminal |
-| `6_tester_application.py` | 31 tests automatiques de l'application |
-| `app.py` | Le site web (Flask) |
-| `classification.py`, `lot.py` | Règles + modèle, et analyse en lot |
-| `config.py` | Réglages : catégories, seuils, limites |
-| `templates/`, `static/` | Pages HTML, CSS, JavaScript |
-| `data/` | `emails_fusion.csv` (2 862 e-mails) et un fichier d'exemple pour le lot |
-| `modele/` | Le modèle sauvegardé et les notes |
-| `requirements.txt` | Les bibliothèques à installer |
-| `render.yaml`, `Procfile` | Réglages pour la mise en ligne |
-
-## 7. Matrice de confusion et erreurs
-
-![Matrice de confusion](static/matrice_confusion.png)
-
-Chaque ligne est la vraie catégorie, chaque colonne la réponse du modèle. La diagonale correspond aux bonnes réponses ; toute autre case est une confusion. Un simple pourcentage dit que le modèle se trompe, la matrice dit **où**.
-
-On y voit que les demandes de rendez-vous et d'information sont les moins bien reconnues (8 sur 12 chacune). Pour les rendez-vous, 2 sont prises pour de l'information et 2 pour de l'urgence. Les erreurs viennent surtout de :
-
-- mots piégeux (« aujourd'hui », « demain ») qui poussent vers l'urgence ;
-- rendez-vous exprimés sans le mot « rendez-vous » (« se voir », « passer en boutique ») ;
-- phrases ambiguës, même pour un humain ;
-- 2 vrais e-mails écartés à tort comme hors sujet : contrepartie de la règle de sécurité.
-
-Le modèle compte des mots, il ne comprend pas le sens.
-
-## 8. Le site web
-
-| Page | Contenu |
-|---|---|
-| `/` | Analyser un e-mail : catégorie, confiance, probabilités des 6 catégories |
-| `/lot` | Analyse en lot (voir ci-dessous) |
-| `/evaluation` | Notes du modèle et matrice de confusion |
-| `/sante` | Vérifier que le site est en marche |
-
-**Analyse en lot.** On importe un fichier `.csv`, `.xlsx` ou `.txt` (ou on colle des e-mails, un par ligne). La colonne de texte est détectée automatiquement. Le site affiche le nombre et le pourcentage d'e-mails par catégorie, met les urgences en premier, permet de filtrer par catégorie et de télécharger le résultat en CSV. Aucun e-mail n'est enregistré sur le serveur. Limites réglables dans `config.py` : 5 000 e-mails et 10 Mo par analyse.
-
-Une API existe aussi : `POST /api/classer` (un e-mail) et `POST /api/lot` (un fichier).
-
-## 9. Technologies et justification
-
-| Outil | Rôle | Pourquoi lui plutôt qu'un autre |
+| Outil | Rôle | Pourquoi ce choix ? |
 |---|---|---|
-| **Python** | Langage du projet | Standard de l'IA |
-| **scikit-learn** | TF-IDF, régression logistique, métriques | TensorFlow, PyTorch, Transformers ou LangChain sont trop lourds pour 2 310 e-mails et pour un hébergement gratuit |
-| **TF-IDF** | Transforme le texte en nombres | CountVectorizer ne distingue pas mots rares et mots courants ; les embeddings sont plus lourds |
-| **Régression logistique** | Classe et donne des probabilités | SVM : pas de probabilités natives ; réseau de neurones : disproportionné |
-| **pandas, numpy** | Lecture et traitement des données | Le module `csv` est trop bas niveau |
-| **matplotlib** | Dessine la matrice de confusion | seaborn et plotly ajoutent des dépendances pour un seul graphique |
-| **joblib** | Sauvegarde le modèle | Recommandé par scikit-learn pour ce type d'objet |
-| **CSV** | Stocke les e-mails | Pas besoin de base de données : les données sont lues, jamais modifiées |
-| **openpyxl** | Lit les fichiers Excel du lot | Seule dépendance nécessaire pour `.xlsx` |
-| **Flask** | Serveur web et API | Streamlit : design trop limité ; FastAPI et Django : trop lourds pour ce besoin |
-| **HTML, CSS, JavaScript** | Interface | React et Bootstrap sont inutiles pour 3 pages |
-| **Gunicorn** | Serveur de production | Le serveur intégré de Flask est réservé au développement |
-| **unittest** | Tests automatiques | Fourni avec Python |
-| **GitHub + Render** | Hébergement gratuit avec lien public | Hugging Face Spaces et PythonAnywhere demandent plus de configuration |
+| Python | Langage de programmation | Adapté aux projets d'intelligence artificielle |
+| scikit-learn | TF-IDF, régression logistique et métriques | Bibliothèque complète et légère |
+| pandas et numpy | Lecture et traitement des données | Facilitent la manipulation des données |
+| matplotlib | Création de graphiques | Utilisé pour la matrice de confusion |
+| joblib | Sauvegarde du modèle | Compatible avec les objets scikit-learn |
+| Flask | Serveur web et API | Adapté à une application web légère |
+| HTML, CSS, JavaScript | Interface utilisateur | Permettent de personnaliser le site |
+| openpyxl | Lecture des fichiers Excel | Nécessaire pour les fichiers `.xlsx` |
+| Gunicorn | Serveur de production | Utilisé pour le déploiement |
+| unittest | Tests automatiques | Fourni avec Python |
+| GitHub et Render | Versionnement et hébergement | Permettent de publier le projet en ligne |
 
-**Pourquoi pas un LLM ?** Le sujet autorise « LLM ou NLP + classification ». Nous avons choisi la seconde voie : un LLM est plus lourd, plus lent, souvent payant, difficile à héberger gratuitement et moins explicable.
+### Pourquoi ne pas utiliser un LLM ?
 
-## 10. Tests
+Nous avons choisi l'approche NLP + classification plutôt qu'un grand modèle de langage.
 
-`py 6_tester_application.py` lance **31 tests**, tous réussis. Ils vérifient :
+Un LLM aurait demandé davantage de ressources de calcul, aurait pu être plus coûteux et aurait été plus difficile à héberger gratuitement.
 
-- les pages et les fichiers du design ;
-- les cas d'erreur de l'API (e-mail vide, trop long…) ;
-- la règle « moins de 3 mots » (`hello`, `test`, `???`…) ;
-- une phrase claire par catégorie et les messages qui étaient mal classés au début ;
-- l'analyse en lot (colonnes détectées, urgences en premier, limite du nombre d'e-mails) ;
-- des notes minimales du modèle et l'absence de fuite de données.
+## 11. Présentation de l'application
 
-Ces tests vérifient que l'application fonctionne ; la section 3 mesure sa qualité. Le site en ligne a aussi été testé à la main.
+Le site est développé avec Flask, HTML, CSS et JavaScript.
 
-## 11. Problèmes rencontrés
+Il propose plusieurs fonctionnalités :
 
-| Problème | Cause | Solution |
-|---|---|---|
-| Notes de 99,9 % trompeuses | Données presque entièrement générées | 72 e-mails écrits à la main, jamais utilisés à l'entraînement |
-| Chaque projet échouait sur les données de l'autre | Styles très différents (courts / longs) | Fusion des deux jeux de données |
-| « hello » classé Urgence | Le modèle doit toujours choisir une catégorie | Catégorie Spam / Hors sujet et deux règles de sécurité |
-| Design de Streamlit limité | Style imposé | Réécriture en Flask + HTML/CSS/JavaScript |
-| Plantage au démarrage sous Windows | Le mode debug de Flask chargeait le modèle deux fois ; modèle créé avec une autre version de scikit-learn | `use_reloader=False` et ré-entraînement sur la machine |
-| Site en ligne lent à s'ouvrir (environ 1 minute) | Render gratuit endort le site après environ 15 min d'inactivité | Page `/sante` pour un moniteur gratuit (UptimeRobot, 1 visite / 5 min) |
-| Fichier de 20 000 e-mails refusé, puis 525 Mo de mémoire | Limite de 2 Mo ; traitement de tout le lot d'un coup | Limites fixées dans `config.py` : 5 000 e-mails et 10 Mo par analyse |
-| Page d'évaluation affichant encore « 60 e-mails » | Nombre écrit en dur dans des fichiers | Nombre calculé automatiquement |
+| Page | Fonctionnalité |
+|---|---|
+| `/` | Classification d'un e-mail |
+| `/lot` | Analyse de plusieurs e-mails |
+| `/evaluation` | Résultats et matrice de confusion |
+| `/sante` | Vérification du fonctionnement du site |
 
-## 12. Installation et mise en ligne
+### Analyse en lot
 
-**En local** (Python 3.10 ou plus) :
+L'utilisateur peut :
 
-```
+- Coller plusieurs e-mails, un par ligne.
+- Importer un fichier `.txt`, `.csv` ou `.xlsx`.
+- Obtenir le nombre et le pourcentage d'e-mails par catégorie.
+- Voir les urgences en premier.
+- Filtrer les résultats par catégorie.
+- Télécharger les résultats au format CSV.
+
+Les limites sont de 5 000 e-mails et 10 Mo par analyse.
+
+Aucun e-mail n'est enregistré sur le serveur.
+
+### API
+
+L'application propose également deux routes :
+
+- `POST /api/classer` : classification d'un seul e-mail.
+- `POST /api/lot` : classification de plusieurs e-mails.
+
+## 12. Tests automatiques
+
+Nous avons développé un script de tests :
+
+`6_tester_application.py`
+
+Il exécute 31 tests, tous réussis.
+
+Ces tests vérifient notamment :
+
+- Le fonctionnement des pages.
+- Les erreurs possibles de l'API.
+- La règle des messages de moins de trois mots.
+- La reconnaissance des catégories.
+- Le fonctionnement de l'analyse en lot.
+- Les limites des fichiers importés.
+- La qualité minimale du modèle et l'absence de fuite de données.
+
+Ces tests vérifient le fonctionnement de l'application. Ils sont différents des tests de performance présentés dans la section 8.
+
+## 13. Problèmes rencontrés et solutions
+
+| Problème rencontré | Solution apportée |
+|---|---|
+| Les modèles séparés fonctionnaient mal sur certains styles d'e-mails | Fusion des jeux A et B |
+| « hello » était classé comme une urgence | Ajout de Spam / Hors sujet et d'une règle de sécurité |
+| Résultats trop optimistes sur des données synthétiques | Ajout d'un test avec des phrases écrites à la main |
+| Personnalisation limitée de l'interface initiale | Développement avec Flask, HTML, CSS et JavaScript |
+| Fichiers volumineux difficiles à traiter | Mise en place de limites de taille et de nombre d'e-mails |
+
+## 14. Limites et améliorations possibles
+
+Notre projet présente certaines limites :
+
+- Le modèle se base principalement sur les mots et les groupes de lettres ; il ne comprend pas réellement le sens des phrases.
+- Il peut mal interpréter la négation, par exemple « ce n'est pas urgent ».
+- Le jeu de test écrit à la main reste limité à 72 e-mails.
+- Les exemples de spam sont générés par un script et ne proviennent pas de véritables courriers indésirables.
+- Certains spams de test sont proches de ceux utilisés pendant l'entraînement.
+- Un e-mail peut relever de plusieurs catégories, mais le modèle ne lui attribue qu'une seule catégorie.
+- Un message très court mais réellement important peut être classé comme Spam / Hors sujet.
+- Le site est public et ne possède pas de système d'identification : il convient à une démonstration, mais pas au traitement de vrais e-mails confidentiels d'entreprise.
+
+### Améliorations possibles
+
+- Ajouter davantage d'e-mails écrits à la main.
+- Utiliser des embeddings ou un modèle comme CamemBERT pour mieux prendre en compte le sens.
+- Améliorer la détection des messages urgents.
+- Ajouter une connexion à Gmail ou Outlook pour automatiser le classement des e-mails reçus.
+
+## 15. Installation et exécution du projet
+
+### Prérequis
+
+- Python 3.10 ou version supérieure.
+- Git.
+
+### Installation
+
+```bash
 git clone https://github.com/mariem-louati/classification_mails_version-ameliorer-.git
+
 cd classification_mails_version-ameliorer-
+
 py -m venv venv
+
 venv\Scripts\activate
+
 py -m pip install -r requirements.txt
+```
+
+### Entraînement et évaluation
+
+```bash
 py 2_entrainer_modele.py
 py 3_evaluer_modele.py
 py 4_analyser_erreurs.py
 py 6_tester_application.py
+```
+
+### Lancement de l'application
+
+```bash
 py app.py
 ```
 
-Puis ouvrir http://127.0.0.1:5000. Cette adresse ne fonctionne que sur votre ordinateur ; le site est aussi en ligne (lien en haut de la page).
+Puis ouvrir :
 
-**En ligne :** envoyer le projet sur GitHub, puis sur render.com choisir *New > Blueprint* et sélectionner le dépôt. Render lit `render.yaml`, installe les bibliothèques, ré-entraîne le modèle et lance `gunicorn app:app`.
+http://127.0.0.1:5000
 
-## 13. Limites et améliorations
+Le site est également disponible en ligne :
 
-- Le modèle ne comprend ni le sens ni la négation (« ce n'est pas urgent » contient « urgent »). Des embeddings multilingues ou un modèle comme CamemBERT amélioreraient les résultats.
-- Les exemples de spam sont générés par un script, pas collectés dans de vrais courriers indésirables.
-- Le test manuel est petit (72 e-mails) : agrandir ce test rendrait la mesure plus fiable.
-- Ce test a aussi servi à comparer des réglages : il n'est pas totalement indépendant.
-- Certains spams de test sont très proches de ceux de l'entraînement (majuscules, ponctuation, début de phrase) : la note sur le spam est sans doute trop optimiste.
-- Un vrai message de moins de 3 mots, comme « Au secours ! », est classé en spam.
-- Chaque e-mail ne reçoit qu'une seule catégorie, même s'il est à la fois une réclamation et une urgence.
-- Le site est public et sans identification : suffisant pour une démonstration, pas pour de vrais e-mails d'entreprise.
-- Évolution possible : connexion directe à Gmail (API Gmail) ou Outlook (Microsoft Graph), ou automatisation via Zapier, Make ou Power Automate, pour trier les e-mails dès leur arrivée.
+https://classification-emails-s5yo.onrender.com/
 
 ---
 
-**MARIEM LOUATI & MOLKA HAOUAMI**
+## Conclusion
+
+Ce projet nous a permis de développer une application de classification automatique des e-mails en utilisant le traitement automatique du langage naturel et le Machine Learning.
+
+La combinaison de deux jeux de données, l'utilisation de TF-IDF et de la régression logistique, ainsi que l'ajout de règles de sécurité permettent de proposer une solution fonctionnelle pour faciliter le tri des e-mails.
+
+Le projet reste perfectible, notamment pour mieux comprendre le sens des messages et améliorer les performances sur des e-mails rédigés librement.
+
+**Réalisé par MARIEM LOUATI et MOLKA HAOUAMI.**
