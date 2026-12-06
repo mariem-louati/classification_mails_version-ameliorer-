@@ -247,8 +247,49 @@ Les réclamations et le spam ont été retrouvés à 100 % dans ce test.
 
 **Remarque :** le test manuel a également servi à comparer certains réglages du modèle. Il n'est donc pas totalement indépendant.
 
-## 9. Pourquoi fusionner les deux jeux de données ?
 
+
+## 9. Matrice de confusion et analyse des erreurs
+
+### 9.1. Qu'est-ce qu'une matrice de confusion ?
+
+La matrice de confusion est un tableau qui permet d'évaluer les prédictions du modèle en comparant les catégories réelles des e-mails avec les catégories prédites.
+
+- Chaque ligne représente la catégorie réelle.
+- Chaque colonne représente la catégorie prédite.
+- La diagonale représente les bonnes prédictions.
+- Les autres cases représentent les erreurs de classification.
+
+Elle permet donc de savoir non seulement combien d'erreurs le modèle réalise, mais aussi quelles catégories sont confondues.
+
+### 9.2. Résultats observés
+
+L'analyse de la matrice de confusion du test écrit à la main montre que :
+
+- Les réclamations et les messages Spam / Hors sujet sont reconnus à 100 %.
+- Les demandes de rendez-vous et les demandes d'information sont les catégories les moins bien reconnues, avec 8 bonnes réponses sur 12 pour chacune.
+
+Pour les demandes de rendez-vous :
+- 2 messages sont classés comme demandes d'information.
+- 2 messages sont classés comme urgences.
+
+Les principales causes des erreurs sont :
+
+- Certains mots comme « aujourd'hui » et « demain » peuvent orienter à tort le modèle vers la catégorie Urgence.
+- Les demandes de rendez-vous peuvent être formulées sans utiliser l'expression « rendez-vous », par exemple « se voir » ou « passer en boutique ».
+- Certaines phrases sont ambiguës et peuvent être difficiles à interpréter.
+- Deux véritables e-mails sont écartés à tort comme Spam / Hors sujet, en raison des règles de sécurité.
+
+### 9.3. Interprétation
+
+La matrice de confusion montre que le modèle obtient de bons résultats sur plusieurs catégories, mais rencontre encore des difficultés pour distinguer certaines demandes d'information, de rendez-vous et d'urgence.
+
+Ces erreurs s'expliquent notamment par les ressemblances entre les mots utilisés dans différentes catégories.
+
+Cette analyse montre une limite importante de notre approche : le modèle analyse les mots et leurs associations, mais ne comprend pas réellement le sens global des phrases.
+
+Une amélioration possible serait d'utiliser des embeddings ou un modèle comme CamemBERT afin de mieux prendre en compte le contexte des messages.
+## . Pourquoi fusionner les deux jeux de données ?
 Nous avons constaté que les modèles entraînés séparément ne fonctionnaient pas aussi bien sur les styles de messages différents.
 
 Les résultats, mesurés sans la catégorie Spam, sont les suivants :
