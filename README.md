@@ -66,7 +66,7 @@ Chaque modèle seul échouait sur le style de l'autre. Mesures faites sans la ca
 
 **Spam** : le script `0_ajouter_categorie_spam.py` génère des mots seuls, du charabia, du bavardage personnel, de l'anglais, de la darija, des publicités et des symboles.
 
-**Anti-triche** : `1_verifier_donnees.py` vérifie qu'aucun e-mail de test n'est dans l'entraînement (0 doublon, 0 e-mail identique en commun).
+**Vérification des données** : `1_verifier_donnees.py` vérifie qu'aucun e-mail de test n'est dans l'entraînement (0 doublon, 0 e-mail identique en commun).
 
 ## 5. Méthode
 
@@ -92,7 +92,8 @@ Meilleure probabilité sous 30 % ? ── oui ──► Spam / Hors sujet (à v�
 Catégorie du modèle (« à vérifier » si sous 40 %)
 ```
 
-Le TF-IDF donne plus de poids aux mots rares et révélateurs (« remboursement ») qu'aux mots courants (« bonjour »). Les groupes de lettres rendent le modèle robuste aux fautes et aux conjugaisons : ils ont fait passer le test manuel de 78 % à 85 % (mesure sans le spam).
+Le TF-IDF donne plus d'importance aux mots rares et révélateurs (« remboursement ») qu'aux mots courants (« bonjour »). 
+Les groupes de lettres rendent le modèle robuste aux fautes et aux conjugaisons : ils ont fait passer le test manuel de 78 % à 85 % (mesure sans le spam).
 
 ## 6. Les fichiers
 
