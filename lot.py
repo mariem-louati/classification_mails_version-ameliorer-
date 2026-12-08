@@ -50,7 +50,7 @@ def _lire_csv(contenu):
 
 def _nettoyer(valeurs):
     emails = [str(v).strip() for v in valeurs if v is not None and str(v).strip() not in ("", "nan", "None")]
-    return [e[:5000] for e in emails]
+    return [e[:25000] for e in emails]
 
 
 def lire_fichier(nom, contenu):

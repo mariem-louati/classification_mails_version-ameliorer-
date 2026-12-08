@@ -33,8 +33,8 @@ def classer():
     texte = ((request.get_json(silent=True) or {}).get("email") or "").strip()
     if not texte:
         return jsonify(erreur="Écris le contenu d'un e-mail d'abord."), 400
-    if len(texte) > 5000:
-        return jsonify(erreur="E-mail trop long (5000 caractères maximum)."), 400
+    if len(texte) > 25000:
+        return jsonify(erreur="E-mail trop long (25000 caractères maximum)."), 400
     return jsonify(classer_email(modele, texte))
 
 

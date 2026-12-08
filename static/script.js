@@ -10,7 +10,7 @@ EXEMPLES.forEach((texte) => {
   $("exemples").appendChild(b);
 });
 
-function majCompteur() { $("compteur").textContent = zone.value.length + " / 5000"; }
+function majCompteur() { $("compteur").textContent = zone.value.length + " / 25000"; }
 zone.addEventListener("input", majCompteur);
 $("effacer").onclick = () => { zone.value = ""; majCompteur(); $("resultat").hidden = true; $("vide").hidden = false; $("erreur").hidden = true; };
 

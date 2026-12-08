@@ -38,4 +38,4 @@ PRIORITE = ["Urgence", "Réclamation", "Demande administrative",
             "Demande de rendez-vous", "Demande d'information", SPAM]
 MAX_EMAILS_LOT = 25000          # nombre maximal d'e-mails analysés d'un coup
 MAX_TAILLE_FICHIER_MO = 10     # taille maximale du fichier importé
-AFFICHAGE_MAX = 5000          # lignes montrées dans le tableau
+AFFICHAGE_MAX = 25000          # lignes montrées dans le tableau
